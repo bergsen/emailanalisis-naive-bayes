@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard — Analisis Risiko Email Phishing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+<div class="container">
+  
+  <h1 class="hero-title">🛡️ PhishGuard</h1>
+  <p class="hero-subtitle">Sistem Deteksi Forensik Email Phishing (Naive Bayes + Heuristic Scoring)</p>
+
+  {% if error %}
+  <div class="alert-error">
+    Peringatan: {{ error }}
+  </div>
+  {% endif %}
+
+  <form action="/analyze" method="POST" enctype="multipart/form-data" id="analyzeForm">
+    
+    <div class="upload-box">
+      <h3>Opsi 1: Upload File Email/Dokumen</h3>
+      <p style="color: #64748b; font-size: 0.9rem; margin-top: 5px;">Mendukung format: .eml, .txt, .msg, atau .pdf</p>
+      <input type="file" name="email_file" id="email_file" class="file-input" accept=".eml,.txt,.msg,.pdf">
+    </div>
+
+    <div style="text-align: center; margin-bottom: 1.5rem; font-weight: 600; color: #64748b;">
+      — ATAU —
+    </div>
+
+    <div>
+      <h3 style="margin-bottom: 0.5rem; color: #1e293b;">Opsi 2: Paste Teks Email (Raw/Display)</h3>
+      <textarea name="email_text" class="textarea-input" placeholder="Paste teks mentah email (RFC 2822) atau teks tampilan email di sini..."></textarea>
+    </div>
+
+    <button type="submit" class="btn-submit" id="submitBtn">Analisis Risiko Email</button>
+  </form>
+
+  <footer>
+    PhishGuard v3.0 · Deterministic Heuristic Scoring + Naive Bayes Classifier<br>
+    © 2026 — Riset Forensik Digital
+  </footer>
+
+</div>
+
+<script>
+  // Script sederhana untuk mengganti teks tombol saat memproses
+  document.getElementById('analyzeForm').addEventListener('submit', function() {
+    const btn = document.getElementById('submitBtn');
+    btn.innerText = "Memproses Analisis Forensik...";
+    btn.style.opacity = "0.7";
+    btn.style.pointerEvents = "none";
+  });
+</script>
+</body>
+</html>

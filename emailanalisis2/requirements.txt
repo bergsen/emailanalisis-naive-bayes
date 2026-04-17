@@ -1,0 +1,17 @@
+flask
+pygal
+IPy
+geoip2
+python-dateutil
+gunicorn
+requests
+python-whois
+idna
+google-generativeai
+genai
+urllib3
+scikit-learn
+pandas
+joblib
+pdfplumber
+kagglehub

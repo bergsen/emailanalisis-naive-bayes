@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hasil Analisis — PhishGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  
+  <style>
+    /* CSS LENGKAP AGAR TAMPILAN RAPI */
+    :root {
+      --bg-color: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --primary: #3b82f6;
+      --red: #ef4444;
+      --red-bg: #fef2f2;
+      --orange: #f97316;
+      --orange-bg: #fff7ed;
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+    }
+    body { font-family: 'Space Grotesk', sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; margin: 0; }
+    .container { max-width: 950px; margin: 0 auto; padding: 2rem 1.5rem; }
+    
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .logo-mini { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+    .logo-mini span { color: var(--primary); }
+    .back-btn { text-decoration: none; color: var(--text-muted); font-weight: 500; }
+    
+    .risk-hero { border-radius: 16px; padding: 2.5rem; text-align: center; color: white; margin-bottom: 2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    .risk-hero.red { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); }
+    .risk-hero.orange { background: linear-gradient(135deg, #f97316 0%, #c2410c 100%); }
+    .risk-hero.green { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+    .risk-label { font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; }
+    .risk-score { font-size: 5rem; font-weight: 700; line-height: 1; margin: 0.5rem 0; }
+    .risk-unit { font-size: 1.5rem; opacity: 0.8; }
+    .risk-status { font-size: 1.5rem; font-weight: 600; letter-spacing: 2px; }
+    
+    .meter-wrap { margin-top: 1.5rem; }
+    .meter-track { height: 8px; background: rgba(255,255,255,0.3); border-radius: 4px; overflow: hidden; position: relative; }
+    .meter-fill { height: 100%; background: white; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .meter-labels { display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.75rem; opacity: 0.8; font-weight: 600; }
+
+    .card { background: var(--card-bg); border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 1.5rem; overflow: hidden; }
+    .card-header { padding: 1.25rem 1.5rem; display: flex; align-items: center; cursor: pointer; border-bottom: 1px solid var(--border); background: #fafafa; }
+    .card-header-icon { font-size: 1.25rem; margin-right: 0.75rem; }
+    .card-header-title { flex: 1; font-weight: 600; font-size: 1.1rem; }
+    .card-toggle { margin-left: 1rem; transition: transform 0.3s; }
+    .card-toggle.open { transform: rotate(180deg); }
+    .card-body { padding: 1.5rem; display: block; }
+    .card-body.collapsed { display: none; }
+    
+    .narrative-saran { font-weight: 600; color: #1e293b; margin-bottom: 1rem; }
+    .rincian-list { padding-left: 1rem; color: #475569; }
+    
+    .breakdown-row { margin-bottom: 1.25rem; }
+    .breakdown-top { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 500; }
+    .breakdown-track { height: 6px; background: #f1f5f9; border-radius: 3px; overflow: hidden; margin-bottom: 0.5rem; }
+    .breakdown-fill { height: 100%; }
+    .breakdown-flags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .flag-chip { font-size: 0.75rem; background: #f8fafc; border: 1px solid var(--border); padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--text-muted); }
+
+    .pill { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+    .pill-blue { background: #eff6ff; color: #2563eb; }
+    .pill-gray { background: #f1f5f9; color: #64748b; }
+    
+    .email-preview { background: #f1f5f9; padding: 1rem; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; color: #334155; max-height: 400px; overflow-y: auto; }
+
+    /* Tabel Teknis */
+    .teknis-section { background: #ffffff; padding: 25px; border-radius: 12px; margin-top: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border); }
+    .teknis-section h2 { margin-top: 0; color: #1e293b; font-size: 1.5rem; }
+    .teknis-section h3 { margin-top: 30px; color: #334155; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; font-size: 1.1rem; }
+    .teknis-section .help-text { font-size: 0.95em; color: #64748b; margin-bottom: 15px; line-height: 1.5; }
+    .teknis-section table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 0.95rem; }
+    .teknis-section th, .teknis-section td { border: 1px solid #e2e8f0; padding: 12px 15px; text-align: left; vertical-align: top; }
+    .teknis-section th { background-color: #f8fafc; font-weight: 600; color: #475569; }
+    
+    .text-danger { color: #ef4444; font-weight: 600; }
+    .text-success { color: #22c55e; font-weight: 600; }
+    .word-break { word-break: break-all; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.9em;}
+    footer { text-align: center; margin-top: 3rem; font-size: 0.85rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="topbar">
+    <a href="/" class="logo-mini">
+      <div class="logo-mini-icon">🛡️</div>
+      <div class="logo-mini-text">Phish<span>Guard</span></div>
+    </a>
+    <a href="/" class="back-btn">← Analisis Baru</a>
+  </div>
+
+  {% set warna = risk_details.warna | default('green') %}
+  <div class="risk-hero {{ warna }}">
+    <div class="risk-label">Skor Risiko Phishing</div>
+    <div class="risk-score">
+      {{ risk_details.score | default(0) }}<span class="risk-unit">/100</span>
+    </div>
+    <div class="risk-status">{{ risk_details.status | default('TIDAK DIKETAHUI') }}</div>
+    <div class="meter-wrap">
+      <div class="meter-track">
+        <div class="meter-fill" id="meter-fill" style="width: 0%"></div>
+      </div>
+      <div class="meter-labels">
+        <span>AMAN (0)</span>
+        <span>MENCURIGAKAN (31)</span>
+        <span>BERBAHAYA (66)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="card-header-icon">🤖</span>
+      <span class="card-header-title">Analisis &amp; Rekomendasi AI</span>
+      <span class="card-toggle open">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="narrative-saran">{{ risk_details.saran | default('Tidak ada saran.') }}</div>
+      {% if risk_details.rincian %}
+      <div style="font-weight: 600; margin-top: 15px; margin-bottom: 5px; color:#475569;">Rincian Teknis:</div>
+      <div class="rincian-list">
+        {% for item in risk_details.rincian %}
+        <div style="margin-bottom: 5px;">- {{ item }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="card-header-icon">📊</span>
+      <span class="card-header-title">Breakdown Skor Deterministik</span>
+      <span class="pill pill-blue" style="margin-left: auto;">{{ risk_details.all_flags | length }} flag aktif</span>
+      <span class="card-toggle open">▾</span>
+    </div>
+    <div class="card-body">
+      {% if risk_details.breakdown %}
+        {% for key, comp in risk_details.breakdown.items() %}
+        {% set pct = (comp.score / comp.max * 100) | round | int %}
+        {% set bar_color = 'var(--red)' if pct > 60 else 'var(--orange)' if pct > 30 else 'var(--green)' %}
+        <div class="breakdown-row">
+          <div class="breakdown-top">
+            <span>{{ key }} — {{ comp.label }}</span>
+            <span>{{ comp.score }} / {{ comp.max }}</span>
+          </div>
+          {% if comp.flags %}
+          <div class="breakdown-flags">
+            {% for flag in comp.flags %}
+            <span class="flag-chip">{{ flag.label }} (+{{ flag.weight }})</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="teknis-section">
+      <h2>Data Teknis (Bagi Analis IT)</h2>
+      <p class="help-text">Bagian ini menampilkan data mentah hasil ekstraksi forensik. Anda tidak perlu memahaminya jika kesimpulan di atas sudah jelas.</p>
+
+      <h3>1. Analisis Identitas Pengirim (Email Spoofing)</h3>
+      <p class="help-text"><strong>Penjelasan:</strong> Bagian ini mengecek apakah pengirim email benar-benar dari instansi resmi (seperti Bank/Pajak), atau seorang penipu yang memalsukan nama pengirim (memakai topeng).</p>
+      <table>
+          <tr>
+              <th>Parameter Evaluasi</th>
+              <th>Data yang Ditemukan</th>
+              <th>Status Peringatan</th>
+          </tr>
+          <tr>
+              <td>Klaim Pengirim (From)</td>
+              <td>{{ spoof_analysis.from_header | default('-') }}</td>
+              <td>-</td>
+          </tr>
+          <tr>
+              <td>Jalur Balasan Asli (Return-Path)</td>
+              <td>{{ spoof_analysis.return_path | default('-') }}</td>
+              <td>-</td>
+          </tr>
+          <tr>
+              <td>Cek Kesamaan Domain Pengirim</td>
+              <td>From: <strong>{{ spoof_analysis.from_domain | default('-') }}</strong> <br> Asli: <strong>{{ spoof_analysis.return_domain | default('-') }}</strong></td>
+              <td>
+                  {% if spoof_analysis.domain_mismatch %}
+                      <span class="text-danger">TIDAK COCOK (Spoofed)</span>
+                  {% else %}
+                      <span class="text-success">COCOK</span>
+                  {% endif %}
+              </td>
+          </tr>
+          <tr>
+              <td>Kunci Autentikasi Server (SPF & DKIM)</td>
+              <td class="word-break" style="font-size: 13px;">{{ spoof_analysis.auth_results | default('-') }}</td>
+              <td>
+                  {% if spoof_analysis.spf_fail or spoof_analysis.dkim_fail %}
+                      <span class="text-danger">GAGAL AUTENTIKASI / PALSU</span>
+                  {% else %}
+                      <span class="text-success">VALID</span>
+                  {% endif %}
+              </td>
+          </tr>
+      </table>
+
+      <h3>2. Analisis Struktur Tautan (URL)</h3>
+      <p class="help-text"><strong>Penjelasan:</strong> Bagian ini membongkar tautan (link) di dalam email. Penipu sering menyembunyikan virus atau web palsu di balik tautan yang terlihat biasa saja.</p>
+      <table>
+          <tr>
+              <th>Tautan Ditemukan</th>
+              <th>Disembunyikan? (Karakter)</th>
+              <th>Domain Palsu? (Aslinya)</th>
+              <th>Karakter Asing? (Temuan)</th>
+              <th>Diperpendek? (Layanan)</th>
+          </tr>
+          {% if url_analysis %}
+            {% for link in url_analysis %}
+            <tr>
+                <td class="word-break mono">{{ link.url }}</td>
+                <td>
+                    {% if link.encoded %}
+                        Ya ({{ link.encoded_chars }})<br>
+                        <span style="color: #e74c3c; font-size: 0.85em;" class="word-break">
+                            <strong>Teks Asli:</strong> {{ link.decoded }}
+                        </span>
+                    {% else %}
+                        Tidak
+                    {% endif %}
+                </td>
+                <td>{{ "Ya (" ~ link.punycode_decoded ~ ")" if link.punycode else "Tidak" }}</td>
+                <td>{{ "Ya (" ~ link.cyrillic_chars ~ ")" if link.cyrillic else "Tidak" }}</td>
+                <td>{{ "Ya (" ~ link.shortener_used ~ ")" if link.shortlink else "Tidak" }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: #7f8c8d;">Tidak ada URL ditemukan dalam konten email.</td>
+            </tr>
+          {% endif %}
+      </table>
+
+      <h3>3. Pelacakan Tujuan Asli Tautan (Redirect Trace)</h3>
+      <p class="help-text"><strong>Penjelasan:</strong> Terkadang tautan diklik menuju web A, tapi otomatis melompat ke web B. Ini melacak ke mana sebenarnya tautan itu pergi.</p>
+      <table>
+          <tr>
+              <th>Langkah</th>
+              <th>Menuju URL</th>
+              <th>Kode Status HTTP</th>
+          </tr>
+          {% if redirect_chain %}
+            {% for r in redirect_chain %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td class="word-break mono">{{ r.url }}</td>
+                <td>
+                    {% if r.status | string in ['200', '301', '302', '307', '308'] %}
+                        <span class="text-success">{{ r.status }}</span>
+                    {% else %}
+                        <span class="text-danger">{{ r.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+                <td colspan="3" style="text-align: center; color: #7f8c8d;">Tidak ada redirect atau tautan untuk dilacak.</td>
+            </tr>
+          {% endif %}
+      </table>
+
+      <h3>4. Reputasi Server & Lokasi Geografis</h3>
+      <p class="help-text"><strong>Penjelasan:</strong> Mengecek di negara mana server pembuat email ini berada, dan apakah umurnya baru dibuat (biasanya penipu membuat web baru yang berumur beberapa hari saja).</p>
+      <table>
+          <tr><td width="35%">Alamat Domain</td><td class="mono">{{ domain_info.domain or '-' }}</td></tr>
+          <tr><td>Alamat IP Server</td><td class="mono"><strong>{{ domain_info.ip_address or '-' }}</strong></td></tr>
+          <tr><td>Lokasi Geografis</td><td><strong>{{ domain_info.city or '-' }}, {{ domain_info.country or '-' }}</strong></td></tr>
+          <tr><td>Penyedia Internet (ISP)</td><td>{{ domain_info.isp or '-' }}</td></tr>
+          <tr><td>Perusahaan Pendaftar (Registrar)</td><td>{{ domain_info.registrar or '-' }}</td></tr>
+          <tr>
+            <td>Umur Website</td>
+            <td>
+              {% if domain_info.domain_age and domain_info.domain_age != '-' %}
+                {{ domain_info.domain_age }} Hari
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+      </table>
+  </div>
+  
+  {% if email_preview %}
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <span class="card-header-icon">📨</span>
+      <span class="card-header-title">Preview Konten Email</span>
+      {% if file_info and file_info.name %}
+      <span class="pill pill-gray" style="margin-left: auto;">{{ file_info.name }}</span>
+      {% endif %}
+      <span class="card-toggle">▾</span>
+    </div>
+    <div class="card-body collapsed">
+      <div class="email-preview">{{ email_preview.body_snippet or email_preview.full_snippet }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <footer>
+    PhishGuard v3.0 · Deterministic Heuristic Scoring + Naive Bayes Classifier<br>
+    © 2026 — Hanya untuk keperluan riset keamanan siber
+  </footer>
+</div>
+
+<script>
+  // Script Javascript yang sudah KEBAL ERROR
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      // 1. Tangkap variabel ke dalam bentuk Teks (String) menggunakan tanda kutip.
+      // 2. Beri filter bawaan Flask (default 0) agar tidak pernah kosong.
+      const scoreString = "{{ risk_details.score | default(0) }}";
+      
+      // 3. Ubah teks kembali menjadi angka Javascript
+      const finalScore = parseInt(scoreString) || 0;
+      
+      // 4. Ubah lebar progress bar
+      const meterFill = document.getElementById('meter-fill');
+      if (meterFill) {
+        meterFill.style.width = finalScore + '%';
+      }
+    }, 200);
+  });
+
+  // Sistem Buka-Tutup Card
+  function toggleCard(header) {
+    const body   = header.nextElementSibling;
+    const toggle = header.querySelector('.card-toggle');
+    body.classList.toggle('collapsed');
+    toggle.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
